@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 1 Lab</title>
+<meta name="claude:search" content="Module 1 Lab, a class exercise sandbox for communication. Students set up any sender, message, medium and receiver, switch nine barriers on and off, and see what arrives, what is understood, how it lands and what feedback returns. Dark neon theme with steps for using it in class.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">EN900E home</a><a href="module1.html">Module 1</a><b>Module 1 Lab</b></nav>
+<header class="band" style="padding-bottom:12px"><div class="wrap"><div class="kicker">Module 1 &middot; Lab</div><h1>Communication lab</h1><p class="lede">Set up any situation your teacher gives you, then add barriers and see what breaks. Everything is editable.</p></div></header>
+<main class="band" style="padding-top:8px"><div class="wrap">
+<div class="row" style="margin-bottom:12px"><button type="button" class="btn" id="clearAll">Clear and start fresh</button></div>
+<div class="frame" id="frame"></div>
+<div class="result" id="result" aria-live="polite"></div>
+</div></main>
+<section class="band theory"><div class="wrap">
+<div class="kicker">Theory in short</div>
+<h2>Using the Lab in class</h2>
+<div class="cols">
+<div>
+<ol class="howto">
+<li>Set up the situation your teacher gives you: sender, message, channel and receiver.</li>
+<li>Run it clean, with no barriers. Check that the meaning matches.</li>
+<li>Switch on one barrier at a time. Note which segment it hits and what changes.</li>
+<li>Read the feedback. Does it reveal the problem, or hide it?</li>
+<li>Decide what the sender or receiver should change to fix it, then test your fix.</li>
+</ol>
+</div>
+<div>
+<h3>Where barriers enter the process</h3>
+<table class="stack"><thead><tr><th>Stage</th><th>Barriers in this Lab</th></tr></thead><tbody>
+<tr><td>Sender</td><td>Emotional</td></tr>
+<tr><td>Medium</td><td>Physical, system design</td></tr>
+<tr><td>Receiver</td><td>Physiological, psychological, language, cultural, gender</td></tr>
+<tr><td>Feedback</td><td>Interpersonal</td></tr>
+</tbody></table>
+<p style="margin-top:12px">Feedback is the safety net. When it flows, most errors can be caught and corrected in the next cycle. When it is blocked or too thin, errors stay hidden.</p>
+</div>
+</div>
+</div></section>
+<footer><a href="m1-4-barriers.html">&larr; 1.4 Barriers</a><a href="module1.html">Back to Module 1</a></footer>
+<script>
+{
+const CFG={"editable": true, "barriers": true, "start": {"sName": "", "sRole": "", "msg": "", "form": "verbal", "tone": "formal", "ch": "f2f", "rName": "", "rRole": "", "ctx": "yes", "fbType": "spoken"}, "blank": {"sName": "", "sRole": "", "msg": "", "form": "verbal", "tone": "formal", "ch": "f2f", "rName": "", "rRole": "", "ctx": "yes", "fbType": "spoken"}};
+/* ===== Communication workbench engine (same code on 1.1, 1.4 and the Lab) ===== */
+const CH={
+ f2f:{n:'Face-to-face',fb:'Instant',rec:'No',body:'Carried',voice:'Carried',words:true,nv:true},
+ phone:{n:'Phone call',fb:'Instant',rec:'No',body:'Lost',voice:'Carried',words:true,nv:false},
+ video:{n:'Video call',fb:'Instant',rec:'Only if recorded',body:'Carried',voice:'Carried',words:true,nv:true},
+ email:{n:'Email',fb:'Later',rec:'Yes',body:'Lost',voice:'Lost',words:true,nv:false,written:true},
+ chat:{n:'Chat message',fb:'Later',rec:'Yes',body:'Lost',voice:'Lost',words:true,nv:false,written:true},
+ notice:{n:'Notice',fb:'Much later, if at all',rec:'Yes',body:'Lost',voice:'Lost',words:true,nv:false,written:true},
+ gest:{n:'Signs and gestures',fb:'Instant',rec:'No',body:'Carried',voice:'Lost',words:false,nv:true}};
+const FB={spoken:'Spoken reply',nod:'Nod or gesture',written:'Written reply',none:'No response'};
+const BARS={
+ emotional:{n:'Emotional',st:'s',where:'Sender'},
+ physical:{n:'Physical',st:'m',where:'Medium'},
+ system:{n:'System design',st:'m',where:'Medium'},
+ physio:{n:'Physiological',st:'r',where:'Receiver'},
+ psych:{n:'Psychological',st:'r',where:'Receiver'},
+ language:{n:'Language',st:'r',where:'Receiver'},
+ cultural:{n:'Cultural',st:'r',where:'Receiver'},
+ gender:{n:'Gender',st:'r',where:'Receiver'},
+ inter:{n:'Interpersonal',st:'f',where:'Feedback'}};
+/* words that can be read two ways: [meant, other reading] */
+const AMB=[
+ [/\bbi-?monthly\b/i,'twice a month','once every two months'],
+ [/\bbi-?weekly\b/i,'twice a week','once every two weeks'],
+ [/\basap\b/i,'right now','whenever there is time'],
+ [/\bend of (the )?day\b/i,'by 5 PM','by midnight'],
+ [/\beod\b/i,'by 5 PM','by midnight'],
+ [/\bnext (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i,'this coming $1','$1 of next week'],
+ [/\bby the weekend\b/i,'by Friday evening','by Sunday night'],
+ [/\bsoon\b/i,'within the hour','sometime this week'],
+ [/\bshortly\b/i,'in a few minutes','in a few days'],
+ [/\blater\b/i,'later today','some other day']];
+const JARGON=['pr','deck','ping','sync','kt','tat','eta','fyi','hse','bandwidth','deliverable','deliverables','api','deploy','sprint','standup','stand-up','circle','loop','synergy','kpi','kpis','sop','bom','rfi','boq'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bare=w=>w.toLowerCase().replace(/[^a-z0-9\-]/g,'');
+
+function tokenize(text){
+ let t=' '+text.trim().replace(/\s+/g,' ')+' ';
+ const marks=[];
+ AMB.forEach((a,i)=>{t=t.replace(new RegExp(a[0].source,'gi'),m=>{marks.push({i,m});return m.replace(/ /g,' ')})});
+ return t.trim().split(' ').filter(Boolean).map((w,k)=>{
+  let amb=null;
+  for(const a of AMB){const r=new RegExp('^'+a[0].source.replace(/\\b/g,''),'i');const clean=w.replace(/ /g,' ').replace(/[^\w\- ]/g,'');const mm=clean.match(r);if(mm){amb={meant:mm[0].replace(r,a[1]),other:mm[0].replace(r,a[2])};break}}
+  return{w,st:'ok',amb,end:/[.!?]$/.test(w),id:k}});
+}
+const sentences=toks=>{const s=[];let cur=[];toks.forEach(t=>{cur.push(t);if(t.end){s.push(cur);cur=[]}});if(cur.length)s.push(cur);return s};
+const garble=w=>w.length<=3?'▒▒':w[0]+'▒'.repeat(Math.max(2,w.length-2))+w[w.length-1];
+
+function run(S,B){
+ /* S: {sName,sRole,msg,form,tone,ch,rName,rRole,ctx,fbType} ; B: set of active barrier keys */
+ const on=k=>B&&B.has(k);
+ const c=CH[S.ch]||CH.f2f;
+ const notes=[];
+ const meant=tokenize(S.msg);
+ if(!meant.length)return null;
+ /* 1. sender encodes */
+ let said=meant.map(t=>({...t}));
+ if(on('emotional')){
+  const ss=sentences(said);
+  if(ss.length>1)said=ss.slice(0,-1).flat();else said=said.slice(0,Math.max(1,Math.ceil(said.length*0.66)));
+  said=[{w:'Um,',st:'hes'},{w:'maybe,',st:'hes'},{w:'if',st:'hes'},{w:'it\'s',st:'hes'},{w:'okay...',st:'hes'}].concat(said);
+ }
+ /* 2. medium carries */
+ let arr=said.map(t=>({...t}));
+ let channelBroken=false;
+ if(!c.words&&S.form==='verbal'){arr.forEach(t=>t.st='lost');channelBroken=true;notes.push('Words cannot travel through signs and gestures alone. Only a vague gesture reaches the receiver.')}
+ if(!c.nv&&S.form==='nonverbal'){arr.forEach(t=>t.st='lost');channelBroken=true;notes.push(`A non-verbal message cannot travel by ${c.n.toLowerCase()}. The expressions and gestures never arrive.`)}
+ if(!c.nv&&S.form==='both'&&!channelBroken)notes.push(`The words arrive, but the body language is lost on a ${c.n.toLowerCase()}.`);
+ if(c.written&&S.tone==='casual')notes.push('A casual tone in a written, formal channel may not get the response it needs.');
+ if(on('physical')){let n=0;arr.forEach((t,i)=>{if(t.st==='ok'&&t.w.length>2&&i%4===2){t.st='garb';n++}})}
+ let mirage=false;
+ if(on('system')){
+  const ss=sentences(arr);
+  if(ss.length>2)ss[1].forEach(t=>{if(t.st!=='hes')t.st='lost'});
+  else{const live=arr.filter(t=>t.st==='ok');const a=Math.floor(live.length/3),b=Math.floor(live.length*2/3);live.slice(a,b).forEach(t=>t.st='lost')}
+  arr=arr.concat([{w:'Also,',st:'add'},{w:'copy',st:'add'},{w:'the',st:'add'},{w:'whole',st:'add'},{w:'department.',st:'add'}]);mirage=true;
+ }
+ /* 3. receiver decodes */
+ let und=arr.map(t=>({...t}));
+ const live=()=>und.filter(t=>t.st==='ok'||t.st==='add');
+ if(on('physio')){const L=live();L.slice(Math.ceil(L.length*0.6)).forEach(t=>{if(t.st==='ok')t.st='miss'})}
+ if(on('psych')){const L=und.filter(t=>t.st==='ok');const a=Math.floor(L.length/3),b=Math.ceil(L.length*2/3);L.slice(a,b).forEach(t=>t.st='miss')}
+ const lang=on('language');
+ und.forEach(t=>{
+  if(t.st!=='ok')return;
+  const b=bare(t.w);
+  if((lang||S.ctx==='no')&&JARGON.includes(b))t.st='unk';
+  else if(lang&&b.length>=11&&!t.amb)t.st='unk';
+  if(t.amb&&t.st==='ok')t.read=(S.ctx==='yes'&&!lang)?'meant':'other';
+ });
+ /* landing */
+ let land=S.tone==='casual'?'A friendly, informal request':'A clear, firm request';const landBad=[];
+ if(on('emotional')){land='Sounds unsure, perhaps optional';landBad.push('emotional')}
+ if(on('cultural')){land=S.tone==='casual'?'Too casual, a little disrespectful':'An optional suggestion, only if there is time';landBad.push('cultural')}
+ if(on('gender')){land='Dismissed as bossy, followed reluctantly';landBad.push('gender')}
+ /* problems */
+ const total=meant.length;
+ const misread=und.filter(t=>t.read==='other');
+ const unk=und.filter(t=>t.st==='unk');
+ const gone=und.filter(t=>['garb','lost','miss'].includes(t.st)).length+(total-said.filter(t=>t.st!=='hes').length);
+ const intact=und.filter(t=>t.st==='ok'&&t.read!=='other').length;
+ let clarity=Math.round(intact/total*100)-landBad.length*15-(mirage?10:0);
+ if(channelBroken)clarity=Math.min(clarity,10);
+ clarity=Math.max(0,Math.min(100,clarity));
+ const problems=misread.length+unk.length+(gone?1:0)+(mirage?1:0)+landBad.length+(channelBroken?1:0);
+ /* 4. feedback */
+ const Sn=S.sName||'the sender';
+ let fb,fbReveals=false;
+ if(on('inter')){fb='"Ok."';notes.push(`A one-word reply gives ${Sn} nothing to check against.`)}
+ else if(S.fbType==='none'){fb='No response.'}
+ else if(S.fbType==='nod'){fb=problems?'(nods, but looks unsure)':'(nods and gives a thumbs-up)';if(problems)notes.push('A nod hides the problem. It looks like agreement, so nothing gets corrected.')}
+ else if(!problems){fb=S.fbType==='spoken'?'"Got it. I will do that."':'"Noted. Will do."'}
+ else{
+  const q=[];
+  if(on('gender'))q.push('Fine, whatever you say.');
+  else if(on('cultural')&&S.tone!=='casual')q.push('Sure, I will get to it when I have time.');
+  else if(on('emotional'))q.push('Okay, if you really need it.');
+  if(channelBroken)q.push('Sorry, what exactly do you need?');
+  misread.forEach(t=>q.push(`So, ${t.amb.other}, right?`));
+  unk.slice(0,2).forEach(t=>q.push(`What do you mean by "${t.w.replace(/[^\w\-]/g,'')}"?`));
+  if(gone&&!channelBroken)q.push('I missed part of that. Could you repeat it?');
+  if(mirage)q.push('And I will copy the whole department too.');
+  fb='"'+q.join(' ')+'"';fbReveals=true;
+ }
+ if(fbReveals&&(c.fb!=='Instant'))notes.push(`On ${c.n.toLowerCase()} the feedback arrives ${c.fb.toLowerCase()}, so the correction is delayed.`);
+ let verdict,vBad;
+ if(!problems){verdict='Meaning matched. The feedback confirms it, and the cycle is complete.';vBad=false;
+  if(S.fbType==='none'){verdict='The meaning got through, but with no feedback the sender cannot be sure.';vBad=false}}
+ else if(fbReveals){verdict=`Meaning did not fully match, but the feedback reveals it, so ${Sn} can correct it in the next cycle.`;vBad=true}
+ else{verdict=`Meaning did not match, and the problem stays hidden. ${Sn.charAt(0).toUpperCase()+Sn.slice(1)} thinks the message worked.`;vBad=true}
+ return{meant,said,arr,und,land,landBad,fb,verdict,vBad,notes,clarity,c};
+}
+function words(toks,mode){
+ return toks.map(t=>{
+  const w=esc(t.w.replace(/ /g,' '));
+  if(t.st==='hes')return`<span class="w-hes">${w}</span>`;
+  if(t.st==='add')return`<span class="w-add">${w}</span>`;
+  if(mode==='arr'){if(t.st==='garb')return`<span class="w-garb">${esc(garble(t.w))}</span>`;if(t.st==='lost')return`<span class="w-lost">${w}</span>`}
+  if(mode==='und'){if(t.st==='garb')return`<span class="w-garb">▒▒▒</span>`;if(t.st==='lost')return'';if(t.st==='miss')return`<span class="w-miss">…</span>`;if(t.st==='unk')return`<span class="w-unk">[?]</span>`;
+   if(t.amb&&t.read){const bad=t.read==='other';return`<span class="w-amb${bad?' bad':''}">${w}</span> <span class="read${bad?' bad':''}">(${esc(bad?t.amb.other:t.amb.meant)})</span>`}}
+  return w}).filter(Boolean).join(' ');
+}
+
+/* ===== Workbench interface. CFG is set at the top of each page. ===== */
+const $=id=>document.getElementById(id);
+let S=Object.assign({},CFG.start),B=new Set();
+const chipRow=(key,opts,cls='')=>`<div class="chips" role="group">${Object.entries(opts).map(([v,l])=>`<button type="button" class="chip ${cls}" data-key="${key}" data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('')}</div>`;
+const tagsFor=st=>`<div class="tags" id="tags-${st}"></div>`;
+function buildModel(){
+ const E=CFG.editable;
+ const chOpts=Object.fromEntries(Object.entries(CH).map(([k,v])=>[k,v.n]));
+ const sender=E?`
+  <div class="row2"><div><label for="sName">Name</label><input id="sName" data-f="sName" value="${esc(S.sName)}" placeholder="e.g. Anita"></div>
+  <div><label for="sRole">Role</label><input id="sRole" data-f="sRole" value="${esc(S.sRole)}" placeholder="e.g. Project manager"></div></div>
+  <label for="msg">Message</label><textarea id="msg" data-f="msg" placeholder="Type the exact words the sender uses">${esc(S.msg)}</textarea>
+  <span class="lab">Form</span>${chipRow('form',{verbal:'Verbal',nonverbal:'Non-verbal',both:'Both'})}
+  <span class="lab">Tone</span>${chipRow('tone',{formal:'Formal',casual:'Casual'})}`
+ :`<div class="fixed"><b style="font-weight:500">${esc(S.sName)}</b>, ${esc(S.sRole)}</div>
+  <span class="lab">Message</span><div class="fixed msg">${esc(S.msg)}</div>
+  <div class="info">Form: <b>${{verbal:'Verbal',nonverbal:'Non-verbal',both:'Both'}[S.form]}</b> &middot; Tone: <b>${S.tone==='casual'?'Casual':'Formal'}</b></div>`;
+ const medium=(E?`<span class="lab">Channel</span>${chipRow('ch',chOpts)}`:`<div class="fixed">${CH[S.ch].n}</div>`)+`<div class="info" id="chInfo"></div>`;
+ const receiver=E?`
+  <div class="row2"><div><label for="rName">Name</label><input id="rName" data-f="rName" value="${esc(S.rName)}" placeholder="e.g. Rahul"></div>
+  <div><label for="rRole">Role</label><input id="rRole" data-f="rRole" value="${esc(S.rRole)}" placeholder="e.g. Site engineer"></div></div>
+  <span class="lab">Shares the sender's context?</span>${chipRow('ctx',{yes:'Yes',partly:'Partly',no:'No'})}
+  <span class="lab">Feedback</span>${chipRow('fbType',FB)}`
+ :`<div class="fixed"><b style="font-weight:500">${esc(S.rName)}</b>, ${esc(S.rRole)}</div>
+  <div class="info">Shares the context: <b>${{yes:'Yes',partly:'Partly',no:'No'}[S.ctx]}</b><br>Feedback: <b>${FB[S.fbType]}</b></div>`;
+ let h=`<div class="model">
+ <section class="seg" aria-label="Sender"><h3>Sender <small>encodes</small></h3>${sender}${tagsFor('s')}</section>
+ <div class="flow" aria-hidden="true">&rarr;</div>
+ <section class="seg" aria-label="Medium"><h3>Medium <small>carries</small></h3>${medium}${tagsFor('m')}</section>
+ <div class="flow" aria-hidden="true">&rarr;</div>
+ <section class="seg" aria-label="Receiver"><h3>Receiver <small>decodes and responds</small></h3>${receiver}${tagsFor('r')}</section>
+ </div>`;
+ if(CFG.barriers)h+=`<section class="seg barseg" aria-label="Barriers"><h3>Barriers <small>switch on to add a barrier</small></h3>
+ <div class="chips">${Object.entries(BARS).map(([k,b])=>`<button type="button" class="chip bar" data-bar="${k}" aria-pressed="${B.has(k)}">${b.n}<small>${b.where}</small></button>`).join('')}</div>
+ <div class="row" style="margin-top:10px"><button type="button" class="btn" id="allOff">Switch all off</button></div></section>`;
+ $('frame').innerHTML=h;
+}
+function render(){
+ const c=CH[S.ch];
+ $('chInfo').innerHTML=`Feedback: <b>${c.fb}</b><br>Record kept: <b>${c.rec}</b><br>Body language: <b>${c.body}</b><br>Tone of voice: <b>${c.voice}</b>`;
+ ['s','m','r','f'].forEach(st=>{const el=$('tags-'+st);if(el)el.innerHTML=[...B].filter(k=>BARS[k].st===st).map(k=>`<span class="tag">${BARS[k].n}</span>`).join('')});
+ const out=$('result');
+ const r=run(S,B);
+ if(!r){out.innerHTML='<p style="color:var(--mute);margin:0">Type a message for the sender to see how it travels.</p>';return}
+ const Sn=esc(S.sName||'the sender'),Rn=esc(S.rName||'the receiver');const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ const rows=[];
+ rows.push([`What ${Sn} means`,words(r.meant,'plain')]);
+ if(B.has('emotional'))rows.push([`What ${Sn} actually says`,words(r.said,'plain')]);
+ rows.push(['What arrives',words(r.arr,'arr')]);
+ rows.push([`What ${Rn} understands`,words(r.und,'und')||'<span class="w-miss">Nothing clear</span>']);
+ rows.push(['How it lands',r.landBad.length?`<span style="color:#ff6b86">${r.land}</span>`:r.land]);
+ rows.push([`${cap(Rn)}'s feedback`,`${esc(r.fb)}${B.has('inter')?' <span class="tag" style="margin-left:6px">Interpersonal</span>':''}`]);
+ let h='';
+ if(CFG.barriers)h+=`<div class="meter${r.clarity<50?' low':''}"><span class="num">${r.clarity}%</span><span class="bar"><i style="width:${r.clarity}%"></i></span><span class="info" style="margin:0">clarity</span></div>`;
+ h+=`<div class="rows">${rows.map(x=>`<div class="rw"><div class="k">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}</div>`;
+ h+=`<div class="verdict${r.vBad?' bad':''}">${esc(r.verdict)}</div>`;
+ if(r.notes.length)h+=`<ul class="notes">${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+ out.innerHTML=h;
+ out.classList.remove('pulse');void out.offsetWidth;out.classList.add('pulse');
+}
+let tmr;
+$('frame').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;S[f]=e.target.value;clearTimeout(tmr);tmr=setTimeout(render,250)});
+$('frame').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.key){S[b.dataset.key]=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
+ else if(b.dataset.bar){const k=b.dataset.bar;B.has(k)?B.delete(k):B.add(k);b.setAttribute('aria-pressed',B.has(k));render()}
+ else if(b.id==='allOff'){B.clear();document.querySelectorAll('[data-bar]').forEach(x=>x.setAttribute('aria-pressed','false'));render()}
+});
+const pr=$('presets');
+if(pr&&CFG.presets){
+ pr.innerHTML=CFG.presets.map((p,i)=>`<button type="button" class="chip" data-p="${i}" aria-pressed="${i===0}">${esc(p.label)}</button>`).join('');
+ pr.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S=Object.assign({},CFG.presets[+b.dataset.p]);pr.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));buildModel();render()});
+}
+const clr=$('clearAll');
+if(clr)clr.onclick=()=>{S=Object.assign({},CFG.blank);B.clear();buildModel();render()};
+buildModel();render();
+
+}
+</script>
+</body>
+</html>
